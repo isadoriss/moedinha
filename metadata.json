@@ -1,0 +1,6 @@
+{
+  "name": "Moedinha - Educação Financeira Gamificada",
+  "description": "Aprenda a cuidar do seu dinheiro de forma leve, lúdica e gamificada com quizzes rápidos, Moedito e Malotinho.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

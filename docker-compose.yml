@@ -1,0 +1,60 @@
+name: moedinha
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: moedinha-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-moedinha}
+      POSTGRES_USER: ${POSTGRES_USER:-moedinha}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-moedinha}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-moedinha} -d ${POSTGRES_DB:-moedinha}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  backend:
+    build:
+      context: ./server
+    container_name: moedinha-api
+    restart: unless-stopped
+    environment:
+      PORT: 4000
+      HOST: 0.0.0.0
+      DATABASE_URL: postgres://${POSTGRES_USER:-moedinha}:${POSTGRES_PASSWORD:-moedinha}@db:5432/${POSTGRES_DB:-moedinha}
+      CORS_ORIGIN: ${CORS_ORIGIN:-*}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${API_PORT:-4000}:4000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4000/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 25s
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: moedinha-web
+    restart: unless-stopped
+    # Só sobe o site depois que a API responder ao healthcheck,
+    # evitando erro de DNS do nginx ("host not found in upstream backend").
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-8080}:80"
+
+volumes:
+  db-data:
