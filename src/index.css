@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --color-bg-warm: #FAF6ED;
+    --color-surface-card: #FFFFFF;
+    --color-border-warm: #EAE3D2;
+    --color-brand-brown: #8C581F;
+    --color-primary-red: #B33D26;
+    --color-primary-green: #235836;
+  }
+
+  body {
+    font-family: 'Outfit', 'DM Sans', system-ui, -apple-system, sans-serif;
+    background-color: #FAF6ED;
+    color: #2D2721;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
+  }
+
+  /* Smooth scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #FAF6ED;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #DDD4C0;
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #C4B9A1;
+  }
+}
+
+@layer utilities {
+  /* Animações de entrada usadas nas telas (`animate-in fade-in`).
+     Só opacidade: qualquer `transform` aqui transforma o elemento em containing block
+     e fazia os modais `fixed` abrirem fora da área visível. */
+  @keyframes moedinha-enter {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .animate-in {
+    animation: moedinha-enter 0.28s ease-out;
+  }
+
+  /* Flutuação sutil dos mascotes */
+  @keyframes moedinha-float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-4px);
+    }
+  }
+
+  .animate-float {
+    animation: moedinha-float 3s ease-in-out infinite;
+  }
+
+  .fade-in {
+    animation-name: moedinha-enter;
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
